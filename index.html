@@ -276,8 +276,6 @@ f-w,f-c{display:inline-block;white-space:nowrap}
 /* --x/--y: middle of the product itself inside its photo, leaving the shadow out, so the product (not product + shadow) is centred */
 .bs-box{container-type:size}
 .bs-cut{left:50%;top:50%;height:var(--h);width:auto;max-width:none;transform:translate(calc(var(--x)*-1),calc(var(--y)*-1))}
-.bs-life{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 65%;opacity:0;transition:opacity .45s}
-@media (hover:hover){.bs-item:hover .bs-life{opacity:1}}
 .bs-item h3{margin-top:18px;font-size:18px;font-weight:700;line-height:1.4;letter-spacing:-.02em;word-break:keep-all}
 .bs-item p{margin-top:4.0px;font-size:14px;line-height:1.4;letter-spacing:-.02em;color:#5a6067;word-break:keep-all}
 .bs a:focus-visible,.bs button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
@@ -654,11 +652,11 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
   </div>
   <div class="bs-view" data-reveal>
     <div class="bs-clip"><div class="bs-track">
-      <div class="bs-item"><div class="bs-box" style="--h:min(64cqh,72cqw);--x:46%;--y:45.9%"><img class="bs-cut" src="assets/best/bella.png" alt=""><img class="bs-life" src="assets/best/bella-life.jpg" alt=""></div><h3>벨라 도노반</h3><p>원두 · 라즈베리, 초콜릿, 당밀</p><p class="bs-price">22,500원</p></div>
-      <div class="bs-item"><div class="bs-box" style="--h:min(66cqh,76cqw);--x:25%;--y:47.9%"><img class="bs-cut" src="assets/best/commuter.png" alt=""><img class="bs-life" src="assets/best/commuter-life.jpg" alt=""></div><h3>커뮤터컵 473ml</h3><p>텀블러</p><p class="bs-price">39,000원</p></div>
-      <div class="bs-item"><div class="bs-box" style="--h:min(76cqh,86cqw);--x:42%;--y:45.5%"><img class="bs-cut" src="assets/best/dayoff-matsu.png" alt=""><img class="bs-life" src="assets/best/dayoff-matsu-life.jpg" alt="" style="object-position:50% 50%"></div><h3>데이오프 텀블러 마츠 그린 500ml</h3><p>텀블러</p><p class="bs-price">54,000원</p></div>
-      <div class="bs-item"><div class="bs-box" style="--h:min(50cqh,46cqw);--x:39.5%;--y:43.3%"><img class="bs-cut" src="assets/best/mug.png" alt=""><img class="bs-life" src="assets/best/mug-life.jpg" alt=""></div><h3>에센셜리스트 머그 300ml</h3><p>컵과 머그</p><p class="bs-price">27,000원</p></div>
-      <div class="bs-item"><div class="bs-box" style="--h:min(76cqh,86cqw);--x:42%;--y:45.5%"><img class="bs-cut" src="assets/best/dayoff.png" alt=""><img class="bs-life" src="assets/best/dayoff-life.jpg" alt=""></div><h3>데이오프 텀블러 500ml</h3><p>텀블러</p><p class="bs-price">52,000원</p></div>
+      <div class="bs-item"><div class="bs-box" style="--h:min(64cqh,72cqw);--x:46%;--y:45.9%"><img class="bs-cut" src="assets/best/bella.png" alt=""></div><h3>벨라 도노반</h3><p>원두 · 라즈베리, 초콜릿, 당밀</p><p class="bs-price">22,500원</p></div>
+      <div class="bs-item"><div class="bs-box" style="--h:min(66cqh,76cqw);--x:25%;--y:47.9%"><img class="bs-cut" src="assets/best/commuter.png" alt=""></div><h3>커뮤터컵 473ml</h3><p>텀블러</p><p class="bs-price">39,000원</p></div>
+      <div class="bs-item"><div class="bs-box" style="--h:min(76cqh,86cqw);--x:42%;--y:45.5%"><img class="bs-cut" src="assets/best/dayoff-matsu.png" alt=""></div><h3>데이오프 텀블러 마츠 그린 500ml</h3><p>텀블러</p><p class="bs-price">54,000원</p></div>
+      <div class="bs-item"><div class="bs-box" style="--h:min(50cqh,46cqw);--x:39.5%;--y:43.3%"><img class="bs-cut" src="assets/best/mug.png" alt=""></div><h3>에센셜리스트 머그 300ml</h3><p>컵과 머그</p><p class="bs-price">27,000원</p></div>
+      <div class="bs-item"><div class="bs-box" style="--h:min(76cqh,86cqw);--x:42%;--y:45.5%"><img class="bs-cut" src="assets/best/dayoff.png" alt=""></div><h3>데이오프 텀블러 500ml</h3><p>텀블러</p><p class="bs-price">52,000원</p></div>
     </div></div>
     <button class="bs-arrow bs-arrow--p" type="button" aria-label="이전 제품"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="bs-arrow bs-arrow--n" type="button" aria-label="다음 제품"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </div>
