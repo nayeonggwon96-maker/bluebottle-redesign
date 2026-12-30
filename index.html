@@ -204,6 +204,7 @@ f-w,f-c{display:inline-block;white-space:nowrap}
 .yrs li.is-on b{font-size:40px;color:var(--deep)}
 .yrs li.is-on span{opacity:1;transform:none}
 .yr-stage{position:relative;height:412px;margin-top:36px}
+.yr-stage{clip-path:inset(-2px -10px)} /* cards slide in and out of this window */
 .yr-panel{position:absolute;inset:0;visibility:hidden}
 .yr-panel__place{font:700 12px 'Montserrat',sans-serif;letter-spacing:.24em;color:var(--blue);margin-bottom:14px}
 .yr-panel .values{margin-top:0}
@@ -246,6 +247,11 @@ f-w,f-c{display:inline-block;white-space:nowrap}
   .yr-panel .value{padding:14px 18px;grid-template-columns:48px 1fr;gap:14px}
   .yr-panel .value__icon{width:48px;height:48px}
 }
+@media (max-width:720px){ /* phones: no empty band under the title, so all three cards fit on the screen */
+  .brand-intro__title .yrs{margin-top:22px;gap:10px}.brand-intro__title .yrs li{padding-top:0}
+  .yr-stage{height:366px}
+}
+@media (max-width:380px){#brand>.sec{padding-left:20px;padding-right:20px}.brand-intro.is-story{gap:12px}.yr-stage{margin-top:14px}}
 
 /* manifesto */
 .manifesto{background:linear-gradient(180deg,#fff 0%,#eef6fc 100%)}
@@ -1054,8 +1060,13 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
     let cur=-1;
     function show(i){
       if(i===cur)return;const d=i>cur?1:-1,prev=panels[cur];
-      if(prev)gsap.to(prev,{y:-30*d,autoAlpha:0,duration:.7,ease:'power2.in',overwrite:true});
-      gsap.fromTo(panels[i],{y:40*d,autoAlpha:0},{y:0,autoAlpha:1,duration:1,delay:prev?.5:0,ease:'power3.out',overwrite:true}); // the three cards rise together
+      // the new year's three cards push the old ones out, as one block (backwards: from above)
+      gsap.killTweensOf(panels);gsap.set(panels,{yPercent:0,autoAlpha:0});gsap.set(panels[i],{autoAlpha:1});
+      if(prev){
+        gsap.set(prev,{autoAlpha:1});
+        gsap.to(prev,{yPercent:-106*d,duration:1,ease:'power3.inOut',onComplete:()=>gsap.set(prev,{autoAlpha:0})});
+        gsap.fromTo(panels[i],{yPercent:106*d},{yPercent:0,duration:1,ease:'power3.inOut'});
+      }
       items.forEach((it,k)=>{it.classList.toggle('is-on',k===i);it.classList.toggle('is-past',k<i)});
       cur=i;
     }
