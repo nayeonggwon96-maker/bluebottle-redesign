@@ -1055,9 +1055,7 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
     function show(i){
       if(i===cur)return;const d=i>cur?1:-1,prev=panels[cur];
       if(prev)gsap.to(prev,{y:-30*d,autoAlpha:0,duration:.7,ease:'power2.in',overwrite:true});
-      gsap.fromTo(panels[i],{y:40*d,autoAlpha:0},{y:0,autoAlpha:1,duration:1.4,delay:prev?.55:0,ease:'power3.out',overwrite:true});
-      const v=panels[i].querySelectorAll('.value');
-      if(v.length)gsap.fromTo(v,{y:24,autoAlpha:0},{y:0,autoAlpha:1,duration:1.2,stagger:.28,delay:.65,ease:'power3.out',overwrite:true});
+      gsap.fromTo(panels[i],{y:40*d,autoAlpha:0},{y:0,autoAlpha:1,duration:1,delay:prev?.5:0,ease:'power3.out',overwrite:true}); // the three cards rise together
       items.forEach((it,k)=>{it.classList.toggle('is-on',k===i);it.classList.toggle('is-past',k<i)});
       cur=i;
     }
