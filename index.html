@@ -838,7 +838,7 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
     const near=H*.06; // titles <-> circle
     const wide=W/2-23*H/100-near-A.offsetWidth*.72>=48; // room for the titles beside the circle
     const s=L.scale=wide?.72:H<740?.5:.6,aw=A.offsetWidth*s,ah=A.offsetHeight*s,bw=B.offsetWidth*s,bh=B.offsetHeight*s;
-    const r=wide?23:H<740?10:15,d=2*r*H/100,gap=H*(wide?.05:.035),tg=H*(wide?.045:.014),titles=wide?0:ah+tg+bh+gap; // tg: space between the two phrases
+    const r=wide?23:H<740?10:15,d=2*r*H/100,gap=H*(wide?.05:.035),tg=H*(wide?.016:.014),titles=wide?0:ah+tg+bh+gap; // tg: space between the two phrases
     const top=head+Math.max(0,(H-head-(wide?0:36)-titles-d-gap-el.diagram.offsetHeight)/2),cy=top+titles+d/2;
     P.circleTop={r,cy:cy/H*100};
     Object.assign(P.tube.top,{xh:0,y:(cy-H/2)/H*100-1,s:.6*r/21});
