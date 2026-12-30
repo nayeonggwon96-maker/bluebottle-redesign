@@ -1044,15 +1044,15 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
     let cur=-1;
     function show(i){
       if(i===cur)return;const d=i>cur?1:-1,prev=panels[cur];
-      if(prev)gsap.to(prev,{y:-30*d,autoAlpha:0,duration:.4,ease:'power2.in',overwrite:true});
-      gsap.fromTo(panels[i],{y:40*d,autoAlpha:0},{y:0,autoAlpha:1,duration:.65,delay:prev?.2:0,ease:'power3.out',overwrite:true});
+      if(prev)gsap.to(prev,{y:-30*d,autoAlpha:0,duration:.55,ease:'power2.in',overwrite:true});
+      gsap.fromTo(panels[i],{y:40*d,autoAlpha:0},{y:0,autoAlpha:1,duration:1,delay:prev?.4:0,ease:'power3.out',overwrite:true});
       const v=panels[i].querySelectorAll('.value');
-      if(v.length)gsap.fromTo(v,{y:24,autoAlpha:0},{y:0,autoAlpha:1,duration:.55,stagger:.1,delay:.35,ease:'power3.out',overwrite:true});
+      if(v.length)gsap.fromTo(v,{y:24,autoAlpha:0},{y:0,autoAlpha:1,duration:.9,stagger:.18,delay:.5,ease:'power3.out',overwrite:true});
       items.forEach((it,k)=>{it.classList.toggle('is-on',k===i);it.classList.toggle('is-past',k<i)});
       cur=i;
     }
     show(0);
-    const st=ScrollTrigger.create({trigger:s,start:'top top',end:'+='+(n*38)+'%',pin:true,
+    const st=ScrollTrigger.create({trigger:s,start:'top top',end:'+='+(n*80)+'%',pin:true,
       onUpdate:x=>{gsap.set(fill,{scaleX:x.progress});show(Math.min(n-1,Math.floor(x.progress*n)))}});
     items.forEach((it,k)=>it.addEventListener('click',()=>{const y=st.start+(st.end-st.start)*(k+.5)/n;lenis?lenis.scrollTo(y):window.scrollTo({top:y,behavior:'smooth'})}));
   }
