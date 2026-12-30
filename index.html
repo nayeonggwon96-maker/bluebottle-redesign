@@ -124,7 +124,10 @@ body.below-hero .label{opacity:0}
 
 .intro__copy{left:50%;top:50%;z-index:8;text-align:center;white-space:nowrap}
 .intro__copy p{font-size:24px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
-.intro__copy-reveal{overflow:hidden}
+.intro__copy-reveal{overflow:visible}
+/* flowing hero text: f-w = word (never breaks), f-c = letter */
+f-w,f-c{display:inline-block;white-space:nowrap}
+.nb{white-space:nowrap}
 .intro__copy-reveal-inner{padding-top:14px;font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--deep)}
 
 .intro__handwriting{left:calc(50% - 50.4vh);top:37.6vh;z-index:8;font-family:'Nanum Pen Script',cursive;color:var(--deep);transform:rotate(-7deg)}
@@ -140,7 +143,7 @@ body.below-hero .label{opacity:0}
 .intro__title sup{font-size:.32em;color:#8a8f96;vertical-align:top;margin-left:4px;font-weight:500}
 .intro__desc{left:50%;top:50%;z-index:8;display:grid;gap:12px;max-width:420px}
 .intro__desc li{position:relative;padding-left:16px;font-size:16px;line-height:1.65;color:#40444a;letter-spacing:-.02em}
-.intro__desc li::before{content:'';position:absolute;left:0;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.intro__desc li::before{content:'';position:absolute;left:0;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--blue);opacity:var(--dot,1)}
 .is-stacked .intro__desc{text-align:center;max-width:none;word-break:keep-all}
 .is-stacked .intro__desc li{padding-left:0;font-size:15px;line-height:1.6}
 .is-stacked .intro__desc li::before{display:none}
@@ -584,13 +587,13 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
     <h2 class="intro__title intro__title--b">언제 어디서나<br><em>블루보틀 한 잔</em></h2>
     <ul class="intro__desc">
       <li>주문에 따라 로스팅하고, <strong>매번 커핑으로</strong><br>품질을 확인한 원두만 내립니다.</li>
-      <li>커피는 <strong>나무에서 자란 열매</strong>라는 것을 잊지 않고,<br>씨앗부터 한 잔까지 같은 정성을 들입니다.</li>
+      <li>커피는 <strong>나무에서 자란</strong> <span class="nb"><strong>열매</strong>라는</span> 것을 잊지 않고,<br>씨앗부터 한 잔까지 같은 정성을 들입니다.</li>
     </ul>
 
     <div class="intro__diagram">
       <div class="intro__brandline">
         <span class="brandline__eyebrow">SINCE 2002 · OAKLAND</span>
-        <p class="brandline__text">커피가 <em>가장 맛있는 순간</em>을 위해</p>
+        <p class="brandline__text">커피가 <em>가장 맛있는</em> <span class="nb"><em>순간</em>을</span> 위해</p>
         <span class="brandline__sub">오클랜드의 작은 로스터리에서 시작한 생각 하나로, 오늘도 한 잔을 내립니다.</span>
       </div>
     </div>
@@ -775,6 +778,34 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
     const stageTop=el.stage.getBoundingClientRect().top,to=target.getBoundingClientRect();
     return{x:to.left-from.left,y:to.top-(from.top-stageTop),s:to.height/from.height};
   }
+  // ---- flowing text: letters (or words) drift in from the right on a soft wave, one after another ----
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function splitFlow(node,byWord){
+    const out=[],walk=n=>{
+      if(n.nodeType===1){[...n.childNodes].forEach(walk);return}
+      if(n.nodeType!==3||!n.data.trim())return;
+      const f=document.createDocumentFragment();
+      n.data.split(/(\s+)/).forEach(t=>{
+        if(!t)return;if(!t.trim()){f.append(' ');return}
+        const w=document.createElement('f-w');
+        if(byWord){w.textContent=t;out.push(w)}
+        else [...t].forEach(ch=>{const c=document.createElement('f-c');c.textContent=ch;w.append(c);out.push(c)});
+        f.append(w);
+      });
+      n.replaceWith(f);
+    };
+    walk(node);return out;
+  }
+  [el.titleA,el.titleB].forEach(t=>t.setAttribute('aria-label',t.innerText.replace(/\s+/g,' ').trim())); // read as a sentence, not letter by letter
+  const F={
+    copy:splitFlow($('.intro__copy p')),sub:splitFlow(el.copyRevealInner),hand1:splitFlow(el.hand1),hand2:splitFlow(el.hand2),
+    a1:splitFlow(el.titleALines[0]),a2:splitFlow(el.titleALines[1]),b:splitFlow(el.titleB),desc:splitFlow(el.desc,true),
+    eyebrow:splitFlow($('.brandline__eyebrow')),line:splitFlow($('.brandline__text')),brandSub:splitFlow(el.brandSub,true),
+  };
+  const wave=(i,a)=>calm?0:(a+Math.sin(i*.6)*a*.55)+'em';
+  const flowFrom=(x=.9,y=.32)=>({x:calm?0:x+'em',y:i=>wave(i,y),autoAlpha:0});
+  const flowIn=(spread,duration=.8)=>({x:0,y:0,autoAlpha:1,duration,ease:'sine.out',stagger:{amount:spread,ease:'sine.inOut'}});
+  const flowOut=(spread,duration=.5)=>({x:calm?0:'-.9em',y:i=>calm?0:'-'+wave(i,.22),autoAlpha:0,duration,ease:'sine.in',stagger:{amount:spread}});
   const tubeLogo=$('.product-tube__logo');
   function landDelta(){ // big centred mark -> the logo printed on the tumbler
     const m=el.bigLogo.querySelector('svg'),prev=m.style.transform;m.style.transform='none';
@@ -797,8 +828,8 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
   // wide: titles sit left of the circle, a little above its middle. narrow: titles stacked above it. (px, from the stage centre)
   const L={};
   function lineWidth(line){ // text width of one title line, before the title's own scaling
-    const g=document.createRange();g.selectNodeContents(line);
-    return g.getBoundingClientRect().width/(line.getBoundingClientRect().width||1)*line.offsetWidth;
+    const c=line.querySelectorAll('f-c'),z=c[c.length-1]; // offsets ignore the letters' own movement
+    return z.offsetLeft+z.offsetWidth-c[0].offsetLeft;
   }
   // circle stage. wide: titles upper left / lower right of the tumbler.
   // narrow: one centred column — title A, tumbler, title B, description
@@ -877,23 +908,19 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
   ITEMS.forEach(([n,d])=>gsap.set(n,{y:()=>vh(d)}));
   gsap.set(tumblerGround,{autoAlpha:0});
   gsap.set(el.copyReveal,{height:0});
-  gsap.set(el.copyRevealInner,{yPercent:100,autoAlpha:0});
-  gsap.set(el.hand1,{y:()=>vh(3),autoAlpha:0});
-  gsap.set(el.hand2,{y:()=>vh(3),autoAlpha:0});
+  Object.values(F).forEach(t=>gsap.set(t,flowFrom()));
   gsap.set(el.stamp,{y:()=>vh(3),autoAlpha:0});
-  gsap.set([el.titleB,el.desc,el.bgTypo],{autoAlpha:0});
+  gsap.set(el.bgTypo,{autoAlpha:0});gsap.set('.intro__desc li',{'--dot':0});
   gsap.set([el.titleA,el.titleB],{transformOrigin:'0 0',scale:1});
   gsap.set(el.titleA,{...at(P.titleA.circle),autoAlpha:1});
-  gsap.set(el.titleALines,{x:()=>-vw(4),autoAlpha:0});
-  gsap.set(el.titleB,{...at(P.titleB.circle),x:()=>atX(P.titleB.circle)+vw(4)});
-  gsap.set(el.desc,{...at(P.desc),x:()=>atX(P.desc)+vw(4)});
+  gsap.set(el.titleALines[1],{x:()=>C.line2});
+  gsap.set(el.titleB,at(P.titleB.circle));
+  gsap.set(el.desc,at(P.desc));
   gsap.set(el.drop,{xPercent:-50,yPercent:0,x:()=>dropIn().x,y:()=>dropIn().y,transformOrigin:'50% 0%',scaleX:.15,scaleY:.15,autoAlpha:0});
   gsap.set('.mouth',{autoAlpha:0});
   gsap.set('.product-tube__mouth ellipse',{attr:{ry:0}});
   gsap.set('.mouth__coffee',{autoAlpha:0});
   gsap.set(el.diagram,{xPercent:-50,y:()=>vh(6),autoAlpha:0});
-  gsap.set(el.diagramSteps,{y:()=>vh(2),autoAlpha:0});
-  gsap.set(el.brandSub,{y:()=>vh(1.5),autoAlpha:0});
   gsap.set(el.ripple,{x:()=>landing().x,y:()=>landing().y});
   gsap.set(el.ripples,{scale:.02,opacity:0});
   gsap.set(el.bgShape,{...fullShape(),autoAlpha:0});
@@ -922,7 +949,9 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
     .to(el.tube,{y:()=>vh(T.hero.y),autoAlpha:1},APPEAR)
     .to(el.gnb,{autoAlpha:1},APPEAR)
     .to(el.navList,{width:navFullWidth,x:0},APPEAR)
-    .to(el.copy,{y:()=>vh(P.copy.hero.y),autoAlpha:1},APPEAR+1.7) // after the mark has landed on the cup
+    .to(el.copy,{y:()=>vh(P.copy.hero.y),duration:1.6,ease:'sine.out'},APPEAR+1.7) // after the mark has landed on the cup
+    .set(el.copy,{autoAlpha:1},APPEAR+1.7)
+    .to(F.copy,flowIn(.8,1.1),APPEAR+1.7)
     .to(ring,{scale:1,autoAlpha:1,duration:1.6,ease:'power2.out'},APPEAR+.6)
     .to(steam,{autoAlpha:1,duration:1,ease:'power1.out'},APPEAR+2.1);
 
@@ -931,7 +960,7 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
     const tl=gsap.timeline({
       defaults:{ease:'none',duration:1},
       scrollTrigger:{
-        trigger:intro,start:'top top',end:()=>'+='+window.innerHeight*7.6,pin:true,scrub:1,invalidateOnRefresh:true,
+        trigger:intro,start:'top top',end:()=>'+='+window.innerHeight*8.4,pin:true,scrub:1,invalidateOnRefresh:true,
         onUpdate:self=>{
           const time=self.progress*tl.duration();
           // the hero animation runs on for a moment after a jump; past the hero, syncNav decides
@@ -954,8 +983,8 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
       .to(ITEMS.map(o=>o[0]),{y:0,...rise},'product')
       .to(tumblerGround,{autoAlpha:1,duration:.6,ease:'sine.inOut'},'product+=0.7')
       .to(el.bgGradient,{yPercent:-100/3,...rise},'product')
-      .to(el.hand1,{y:0,autoAlpha:1,duration:.6,ease:'sine.out'},'product+=0.95')
-      .to(el.hand2,{y:0,autoAlpha:1,duration:.6,ease:'sine.out'},'product+=1.03')
+      .to(F.hand1,flowIn(.4,.6),'product+=0.8')
+      .to(F.hand2,flowIn(.35,.6),'product+=1.05')
       .to(el.stamp,{y:0,autoAlpha:1,duration:.6,ease:'sine.out'},'product+=1.03')
       .to(tubeLogo,{autoAlpha:0,duration:.6},'product+=0.2')
       .to([ring,steam],{autoAlpha:0,duration:.5},'product')
@@ -963,7 +992,7 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
       .set(el.headerLogo,{autoAlpha:1},'navCompact')
       .fromTo([el.headerMark,el.headerWord],{autoAlpha:0,y:6},{autoAlpha:1,y:0,duration:.4,stagger:.08,ease:'power2.out'},'navCompact')
       .to(el.copyReveal,{height:'auto',duration:.6,ease:'power2.out'},'product+=0.7')
-      .to(el.copyRevealInner,{yPercent:0,autoAlpha:1,duration:.6,ease:'power2.out'},'product+=0.75')
+      .to(F.sub,flowIn(.55,.7),'product+=0.7')
       .fromTo(el.navList,{width:navFullWidth,x:0},{width:navNaturalWidth,x:()=>navFullWidth()-navNaturalWidth(),ease:'power1.inOut',immediateRender:false},'product');
 
     // ---- 2. background collapses into a circle, everything but the product fades, marquee type, titles slide in ----
@@ -974,15 +1003,20 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
       // the whole scene rises with the tumbler while it fades, so nothing drifts away from it
       .to([...el.showcase,el.handwriting,el.stamp],{y:()=>vh(T.circle.y-T.product.y),duration:1.2,ease:'power2.inOut'},'circle')
       .to(el.showcase,{autoAlpha:0,duration:.7,ease:'sine.inOut'},'circle')
-      .to([el.copy,el.handwriting,el.stamp],{autoAlpha:0,duration:.5,ease:'sine.inOut'},'circle')
+      .to(el.stamp,{autoAlpha:0,duration:.5,ease:'sine.inOut'},'circle')
+      .fromTo(F.copy,{x:0,y:0,autoAlpha:1},{...flowOut(.3),immediateRender:false},'circle')
+      .to([F.sub,F.hand1,F.hand2].flat(),flowOut(.3),'circle')
       .to(el.tube,{...tubeVars(T.circle),duration:1.2,ease:'power2.inOut'},'circle')
       .to(el.shadow,{...shadowVars(T.circle),duration:1.2,ease:'power2.inOut'},'circle')
       .to(el.bgTypo,{autoAlpha:1,duration:1.4,ease:'power2.out'},'circle+=0.4')
       .set(el.titleA,{...at(P.titleA.circle),scale:()=>C.scale},'circle')
       .set(el.titleB,{scale:()=>C.scale},'circle')
-      .to(el.titleALines,{x:i=>i?C.line2:0,autoAlpha:1,duration:.7,stagger:.15,ease:'power2.out'},'circle+=1.1')
-      .to(el.titleB,{...at(P.titleB.circle),autoAlpha:1,duration:.7,ease:'power2.out'},'circle+=1.2')
-      .to(el.desc,{...at(P.desc),autoAlpha:1,duration:.7,ease:'power2.out'},'circle+=1.3')
+      .set(el.titleALines[1],{x:()=>C.line2},'circle')
+      .to(F.a1,flowIn(.45),'circle+=0.75')
+      .to(F.a2,flowIn(.3),'circle+=1')
+      .to(F.b,flowIn(.6),'circle+=1.15')
+      .to(F.desc,flowIn(.6,.7),'circle+=1.35')
+      .to('.intro__desc li',{'--dot':1,duration:.5,stagger:.3},'circle+=1.35')
       .addLabel('productNav','circle+=1.9');
 
     // ---- 3. product goes up-right and tilts; the lid twists loose, slides off and fades ----
@@ -1001,7 +1035,9 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
       .to('.mouth__coffee',{autoAlpha:1,duration:.4},'top+=0.9')
       .to(el.bgShape,{width:()=>vh(P.circleTop.r)*2,height:()=>vh(P.circleTop.r)*2,top:()=>`${P.circleTop.cy}%`,...glide},'top')
       .to(el.stage,{backgroundColor:'#E7EFF6',...glide},'top')
-      .to([el.bgTypo,el.desc],{autoAlpha:0,duration:.4},'top')
+      .to(el.bgTypo,{autoAlpha:0,duration:.4},'top')
+      .to(F.desc,flowOut(.25,.4),'top')
+      .to('.intro__desc li',{'--dot':0,duration:.3},'top')
       .to(el.titleA,{x:()=>L.a.x,y:()=>L.a.y,scale:()=>L.scale,...glide},'top')
       .to(el.titleALines[1],{x:()=>L.line2,...glide},'top')
       .to(el.titleB,{x:()=>L.b.x,y:()=>L.b.y,scale:()=>L.scale,...glide},'top');
@@ -1017,8 +1053,9 @@ body{background:transparent;isolation:isolate} /* isolate: keeps the footer behi
       .to(el.drop,{scaleX:1.7,scaleY:.25,autoAlpha:0,duration:.12,ease:'power1.out'},'diagram+=0.9')
       .fromTo(el.ripples,{scale:.02,opacity:.9},{scale:i=>.55+i*.25,opacity:0,duration:1.6,stagger:.22,ease:'power2.out',immediateRender:false},'diagram+=0.92')
       .to(el.diagram,{y:0,autoAlpha:1,duration:.6,ease:'power2.out'},'diagram+=1.1')
-      .to(el.diagramSteps,{y:0,autoAlpha:1,duration:.6,stagger:.14,ease:'power2.out'},'diagram+=1.15')
-      .to(el.brandSub,{y:0,autoAlpha:1,duration:.5,ease:'power2.out'},'diagram+=1.5')
+      .to(F.eyebrow,flowIn(.4,.7),'diagram+=1.05')
+      .to(F.line,flowIn(.6,.9),'diagram+=1.15')
+      .to(F.brandSub,flowIn(.5,.8),'diagram+=1.6')
       .to({},{duration:.6}); // hold the final scene for a moment
   }
 
